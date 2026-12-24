@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --c-paper: #f1f4f3;
+  --c-panel: #ffffff;
+  --c-sunk: #e6ebe9;
+  --c-ink: #1b2430;
+  --c-ink-2: #4c5966;
+  --c-rule: #cbd3d1;
+  --c-rule-2: #9aa7a8;
+  --c-mark: #b4235f;
+  --c-mark-ink: #ffffff;
+  --c-mark-wash: #f8e6ed;
+  --c-route: #1f5fa8;
+  --c-ok: #2c6b4a;
+  --c-warn: #9a3b12;
+  --c-shade: rgb(27 36 48 / 0.16);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --c-paper: #11171c;
+  --c-panel: #182026;
+  --c-sunk: #0c1115;
+  --c-ink: #e4eae8;
+  --c-ink-2: #a3b0b3;
+  --c-rule: #2e3940;
+  --c-rule-2: #5b6970;
+  --c-mark: #f0739f;
+  --c-mark-ink: #1a0a11;
+  --c-mark-wash: #38202c;
+  --c-route: #84b6ec;
+  --c-ok: #7cc4a0;
+  --c-warn: #f0a37c;
+  --c-shade: rgb(0 0 0 / 0.5);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-paper: var(--c-paper);
+  --color-panel: var(--c-panel);
+  --color-sunk: var(--c-sunk);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-rule: var(--c-rule);
+  --color-rule-2: var(--c-rule-2);
+  --color-mark: var(--c-mark);
+  --color-mark-ink: var(--c-mark-ink);
+  --color-mark-wash: var(--c-mark-wash);
+  --color-route: var(--c-route);
+  --color-ok: var(--c-ok);
+  --color-warn: var(--c-warn);
+
+  --font-sans: var(--font-overpass), 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: var(--font-overpass-mono), Menlo, Consolas, monospace;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+
+  --shadow-*: initial;
+  --shadow-menu: 0 6px 20px var(--c-shade), 0 1px 2px var(--c-shade);
+}
+
+@layer base {
+  * { border-color: var(--c-rule); }
+  html { background: var(--c-paper); color: var(--c-ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, summary, [role='menuitem'] { cursor: pointer; }
+  button:disabled { cursor: default; }
+  ::selection { background: var(--c-mark); color: var(--c-mark-ink); }
+  :focus-visible { outline: 2px solid var(--c-route); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
