@@ -21,8 +21,10 @@ export function drawStill(canvas: HTMLCanvasElement, scene: Scene, slideId: stri
   return true;
 }
 
-export function stillBlob(scene: Scene, slideId: string, assets: AssetCache, width: number): Promise<Blob | null> {
+export async function stillBlob(scene: Scene, slideId: string, assets: AssetCache, width: number): Promise<Blob | null> {
   const canvas = document.createElement('canvas');
-  if (!drawStill(canvas, scene, slideId, assets, width)) return Promise.resolve(null);
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!drawStill(canvas, scene, slideId, assets, width)) return null;
+  // Not toBlob: Chrome holds that back until the page is idle, which costs a second or more a slide.
+  const url = canvas.toDataURL('image/png');
+  return url.startsWith('data:image/png') ? (await fetch(url)).blob() : null;
 }

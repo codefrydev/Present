@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { AUTHOR, SITE_NAME } from '@/lib/site';
+import { AUTHOR, PRIVACY_URL, SITE_NAME } from '@/lib/site';
+import { CookieSettings } from './Analytics';
 import { CodefrydevLogo } from './CodefrydevLogo';
 
 const NAV: [string, string][] = [['/templates/', 'Templates'], ['/docs/', 'Guide'], ['/decks/', 'Your decks']];
@@ -41,6 +42,8 @@ export function SiteFooter() {
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
           {NAV.map(([href, label]) => <Link key={href} href={href} className="hover:underline">{label}</Link>)}
           <Link href="/docs/#storage" className="hover:underline">Where decks are stored</Link>
+          <a href={PRIVACY_URL} className="hover:underline">Privacy</a>
+          <CookieSettings className="hover:underline" />
         </nav>
       </div>
     </footer>

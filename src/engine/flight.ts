@@ -57,7 +57,7 @@ export function planFlight(scene: Scene, from: Camera, to: Camera, settings: Fli
 
   // A pure rotation has no path length but still needs time to turn.
   const effort = length + Math.abs(turn) * 0.6;
-  const seconds = effort < 1e-6 ? 0 : clamp(0.45 + effort * 0.34, 0.5, 4.2) * clamp(settings.pace, 0.25, 4);
+  const seconds = effort < 1e-6 ? 0 : clamp(0.8 + effort * 0.42, 0.9, 4.5) * clamp(settings.pace, 0.25, 4);
 
   const at = (progress: number): Camera => {
     if (progress <= 0) return { ...from };

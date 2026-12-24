@@ -2,10 +2,11 @@ import type { Metadata, Viewport } from 'next';
 import { Overpass, Overpass_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { AUTHOR, SITE_DESCRIPTION, SITE_NAME, absoluteUrl } from '@/lib/site';
+import { Analytics } from '@/components/site/Analytics';
 import './globals.css';
 
 const overpass = Overpass({ subsets: ['latin'], variable: '--font-overpass', display: 'swap' });
-const overpassMono = Overpass_Mono({ subsets: ['latin'], variable: '--font-overpass-mono', display: 'swap' });
+const overpassMono = Overpass_Mono({ subsets: ['latin'], variable: '--font-overpass-mono', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(absoluteUrl('/')),
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   authors: [AUTHOR],
+  creator: AUTHOR.name,
+  publisher: AUTHOR.name,
 };
 
 export const viewport: Viewport = {
@@ -31,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}
+        <Analytics />
       </body>
     </html>
   );

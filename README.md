@@ -17,6 +17,7 @@ npm run dev
 | `npm run check` | Types, lint and unit tests, side by side |
 | `npm run build` | Static site in `out/` |
 | `npm run preview` | Serves `out/` on port 4173 |
+| `npm run images` | Redraws social previews and app icons from the build in `out/` |
 | `npm run verify` | Everything: checks, a build under `/present`, and browser tests on it |
 | `npm run test:e2e` | Browser tests against `out/`. Build with `NEXT_PUBLIC_BASE_PATH=/present` first |
 
@@ -33,6 +34,7 @@ For another host, build with these and upload `out/`:
 |---|---|---|
 | `NEXT_PUBLIC_BASE_PATH` | `/present` | empty (domain root) |
 | `NEXT_PUBLIC_SITE_ORIGIN` | `https://example.com` | `http://localhost:3000` |
+| `NEXT_PUBLIC_GA_ID` | `G-XXXXXXXXXX` | empty (no analytics, no cookie question) |
 
 ## How it is put together
 
@@ -50,6 +52,10 @@ For another host, build with these and upload `out/`:
 
 No node stores an absolute position. Each is placed relative to its parent, and the camera is too: it lives in the local space of whichever slide or frame surrounds it. When it zooms far enough, it moves to a smaller frame, creating an empty one if there is nothing there. Coordinates therefore stay close to 1 at any depth. Flights follow van Wijk and Nuij's zoom-and-pan path, computed in logarithms and measured from the nearer end.
 
+### Analytics
+
+Google Analytics loads only after the visitor accepts it, and never sees a deck. The studio's tab title and address contain the deck's title and id, so `src/lib/analytics.ts` reports its own page names and drops GA's automatic navigation tracking. Do not replace it with a stock snippet.
+
 ### Adding a template
 
-Write a function in `src/templates` with `DeckBuilder`, and list it in `src/templates/index.ts`. The gallery, its page and the sitemap pick it up.
+Write a function in `src/templates` with `DeckBuilder`, and list it in `src/templates/index.ts`. The gallery, its page and the sitemap pick it up. Then run `npm run images` after a build to make its social preview.

@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { CookieSettings } from '@/components/site/Analytics';
 import { SitePage } from '@/components/site/Frame';
+import { Breadcrumbs } from '@/components/site/JsonLd';
 import { SHORTCUTS } from '@/lib/shortcuts';
-import { pageMetadata } from '@/lib/site';
+import { PRIVACY_URL, pageMetadata } from '@/lib/site';
 
-export const metadata = pageMetadata({ title: 'Guide', description: 'How to build, present, export and back up a deck.', path: '/docs/' });
+export const metadata = pageMetadata({ title: 'How to make a zooming presentation', description: 'Nest slides, zoom without limits, present with speaker notes, and export a deck that plays offline. The full guide to ZUI Canvas, with every keyboard shortcut.', path: '/docs/' });
 
 const CONTENTS: [string, string][] = [
-  ['start', 'Making a deck'], ['zoom', 'Zooming and nesting'], ['edit', 'Editing'], ['touch', 'Phones and tablets'], ['present', 'Presenting'], ['share', 'Sharing and exporting'], ['storage', 'Where decks are stored'], ['keys', 'Keyboard shortcuts'], ['format', 'Deck file format'],
+  ['start', 'Making a deck'], ['zoom', 'Zooming and nesting'], ['edit', 'Editing'], ['touch', 'Phones and tablets'], ['present', 'Presenting'], ['share', 'Sharing and exporting'], ['storage', 'Where decks are stored'], ['privacy', 'Analytics and cookies'], ['keys', 'Keyboard shortcuts'], ['format', 'Deck file format'],
 ];
 
 function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -24,6 +26,7 @@ const Key = ({ children }: { children: ReactNode }) => <kbd className="rounded-s
 export default function DocsPage() {
   return (
     <SitePage>
+      <Breadcrumbs trail={[['Guide', '/docs/']]} />
       <div className="mx-auto grid max-w-[1240px] gap-x-14 gap-y-8 px-4 py-10 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <div>
           <h1 className="text-[32px] leading-tight font-bold tracking-[-0.01em]">Guide</h1>
@@ -70,6 +73,11 @@ export default function DocsPage() {
             <p>Decks and images are kept in this browser’s storage on this device. They are saved as you work, and nothing is uploaded.</p>
             <p>They are deleted if you clear the browser’s data for this site. Safari may also remove them if you do not open the site for seven days. Private windows forget them when closed. Export a deck file for anything you want to keep.</p>
             <p>If the same deck is open in two tabs, the second one to save will stop and ask which version to keep.</p>
+          </Part>
+          <Part id="privacy" title="Analytics and cookies">
+            <p>If you agree to it, Google Analytics counts which pages are opened, and when a deck is created from a template, presented or exported. It loads only after you say yes, and not at all otherwise.</p>
+            <p>It is not told what is in your decks. Titles, text, images, notes and deck addresses are kept out of everything it receives. Decks you export contain no analytics.</p>
+            <p>Your answer is shared with the rest of codefrydev.in. See the <a href={PRIVACY_URL} className="text-route underline underline-offset-3">privacy policy</a>. <CookieSettings className="text-route underline underline-offset-3" /></p>
           </Part>
           <Part id="keys" title="Keyboard shortcuts">
             <p>“Mod” is <Key>Cmd</Key> on a Mac and <Key>Ctrl</Key> elsewhere.</p>

@@ -9,6 +9,7 @@ import { DepthRuler } from '@/components/ui/DepthRuler';
 import { buttonStyle } from '@/components/ui/styles';
 import { Player } from '@/engine/player';
 import type { TextNode } from '@/engine/types';
+import { track } from '@/lib/analytics';
 import { cx } from '@/lib/cx';
 import { BASE_PATH } from '@/lib/site';
 import { openFile, openStored, type OpenDeck } from '@/storage/open';
@@ -86,7 +87,10 @@ const fullscreen = {
   },
 };
 
-function Show({ open, source, start, exit }: { open: OpenDeck; source: string; start: number; exit: string }) {
+function Show({ open, source, start: opening, exit }: { open: OpenDeck; source: string; start: number; exit: string }) {
+  // Only where to begin. The address follows the slide on show, so this prop changes with every
+  // step, and rebuilding the player for it would cut to the slide instead of flying there.
+  const [start] = useState(opening);
   const router = useRouter();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [player, setPlayer] = useState<Player | null>(null);
@@ -99,6 +103,7 @@ function Show({ open, source, start, exit }: { open: OpenDeck; source: string; s
 
   useEffect(() => {
     document.title = `${open.title} | ZUI Canvas`;
+    track('deck_present', { source: source.startsWith('deck=') ? 'own' : 'template' });
     const abort = new AbortController();
     const on = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void) => window.addEventListener(type, fn, { signal: abort.signal });
     const link = new BroadcastChannel(channelName(source));
@@ -130,6 +135,9 @@ function Show({ open, source, start, exit }: { open: OpenDeck; source: string; s
       if (e.data.type === 'go') p.show(Math.max(0, Math.min(total - 1, e.data.index)));
     };
     on('pointermove', wake);
+    // Closing the tab skips React's clean-up, so tell the notes window here. Coming back undoes it.
+    on('pagehide', () => say({ type: 'bye' }));
+    on('pageshow', () => say({ type: 'at', index: p.index }));
     on('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const onButton = e.target instanceof HTMLElement && e.target.closest('button, a') !== null;

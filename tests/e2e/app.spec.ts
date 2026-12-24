@@ -243,6 +243,7 @@ test('the speaker window follows and leads', async ({ page, context }) => {
   await expect(notes.getByText('About 25 m is typical')).toBeVisible();
   await notes.keyboard.press('ArrowRight');
   await expect(page).toHaveURL(/slide=4/);
+  await expect(notes.getByText('The presentation window is closed')).toHaveCount(0);
   await page.close();
   await expect(notes.getByText('The presentation window is closed')).toBeVisible();
 });

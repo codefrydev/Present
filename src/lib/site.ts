@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 
 export const SITE_NAME = 'ZUI Canvas';
-export const SITE_TAGLINE = 'Presentations you travel through by zooming';
+export const SITE_TAGLINE = 'Free zooming presentation maker';
 export const SITE_DESCRIPTION =
-  'Nest slides inside slides at any scale and fly between them. A free presentation editor that runs in your browser and keeps your decks on your device.';
+  'Make zooming presentations on an infinite canvas: slides inside slides, at any scale. Free, no account, and your decks stay in your own browser.';
 export const AUTHOR = { name: 'Codefrydev', url: 'https://codefrydev.in' };
+export const PRIVACY_URL = 'https://codefrydev.in/tncprivacy/';
 
 /** Sub-path the site is served from, such as "/present". Empty at a domain root. */
 export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/+$/, '');
@@ -16,16 +17,17 @@ export function absoluteUrl(path = '/'): string {
   return `${ORIGIN}${BASE_PATH}${p.includes('.') || p.endsWith('/') ? p : `${p}/`}`;
 }
 
-export function pageMetadata(o: { title?: string; description?: string; path: string; index?: boolean }): Metadata {
+export function pageMetadata(o: { title?: string; description?: string; path: string; index?: boolean; image?: string }): Metadata {
   const title = o.title ?? `${SITE_NAME}: ${SITE_TAGLINE.toLowerCase()}`;
   const description = o.description ?? SITE_DESCRIPTION;
   const url = absoluteUrl(o.path);
+  const image = { url: absoluteUrl(`/og/${o.image ?? 'home'}.png`), width: 1200, height: 630, alt: title };
   return {
     title: o.title ?? { absolute: title },
     description,
     alternates: { canonical: url },
     robots: o.index === false ? { index: false, follow: true } : undefined,
-    openGraph: { type: 'website', siteName: SITE_NAME, title, description, url, images: [{ url: absoluteUrl('/og.png'), width: 1200, height: 630 }] },
-    twitter: { card: 'summary_large_image', title, description, images: [absoluteUrl('/og.png')] },
+    openGraph: { type: 'website', siteName: SITE_NAME, title, description, url, locale: 'en_GB', images: [image] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }

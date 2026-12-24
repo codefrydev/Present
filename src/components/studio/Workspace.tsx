@@ -14,6 +14,7 @@ import type { AssetCache } from '@/engine/assets';
 import { Scene } from '@/engine/scene';
 import { stillBlob } from '@/engine/still';
 import type { Point, TextNode } from '@/engine/types';
+import { track } from '@/lib/analytics';
 import { cx } from '@/lib/cx';
 import { useEditorVersion, useMedia } from '@/lib/hooks';
 import { BASE_PATH } from '@/lib/site';
@@ -179,6 +180,7 @@ export function Workspace({ record, assets, onReload }: { record: DeckRecord; as
   const exportFile = async () => {
     if (!live) return;
     const file = await buildDeckFile(title, live.ed.scene.toData());
+    track('deck_export', { format: 'deck_file' });
     download(new Blob([JSON.stringify(file)], { type: 'application/json' }), `${fileName(title)}.json`);
   };
   const exportHtml = async (notes: boolean) => {
@@ -188,6 +190,7 @@ export function Workspace({ record, assets, onReload }: { record: DeckRecord; as
       fetch(`${BASE_PATH}/viewer/viewer.js`).then((r) => (r.ok ? r.text() : Promise.reject(new Error('The player could not be loaded. Check your connection and try again.')))),
       buildDeckFile(title, live.ed.scene.toData()),
     ]);
+    track('deck_export', { format: 'web_page' });
     download(new Blob([buildStandaloneHtml(file, viewer, notes)], { type: 'text/html' }), `${fileName(title)}.html`);
   };
   const exportMenu = live && (
@@ -198,14 +201,20 @@ export function Workspace({ record, assets, onReload }: { record: DeckRecord; as
       <MenuItem
         disabled={!live.ed.scene.slideOrder.length}
         detail="One per slide, in a zip"
-        onClick={run(async () => (await import('@/export/png')).exportAllPngs(live.ed.scene, assets, title))}
+        onClick={run(async () => {
+          await (await import('@/export/png')).exportAllPngs(live.ed.scene, assets, title);
+          track('deck_export', { format: 'images' });
+        })}
       >
         Images of every slide
       </MenuItem>
       <MenuItem
         disabled={!live.ed.activeSlide}
         detail="PNG, 2560 pixels wide"
-        onClick={run(async () => (await import('@/export/png')).exportSlidePng(live.ed.scene, live.ed.activeSlide!.id, assets))}
+        onClick={run(async () => {
+          await (await import('@/export/png')).exportSlidePng(live.ed.scene, live.ed.activeSlide!.id, assets);
+          track('deck_export', { format: 'image' });
+        })}
       >
         Image of this slide
       </MenuItem>

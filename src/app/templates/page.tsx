@@ -1,16 +1,19 @@
 import Link from 'next/link';
 import { SitePage } from '@/components/site/Frame';
+import { Breadcrumbs, JsonLd } from '@/components/site/JsonLd';
 import { TemplateStill } from '@/components/site/TemplateStill';
 import { buttonStyle } from '@/components/ui/styles';
-import { pageMetadata } from '@/lib/site';
+import { absoluteUrl, pageMetadata } from '@/lib/site';
 import { TEMPLATES } from '@/templates';
 
-export const metadata = pageMetadata({ title: 'Templates', description: 'Five decks to open, take apart and make your own.', path: '/templates/' });
+export const metadata = pageMetadata({ title: 'Zooming presentation templates', description: 'Free templates for zooming presentations: software architecture, product walkthroughs, a plant cell lesson and powers of ten. Open a copy and edit it in your browser.', path: '/templates/' });
 
 export default function TemplatesPage() {
   return (
     <SitePage>
       <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6">
+        <Breadcrumbs trail={[['Templates', '/templates/']]} />
+        <JsonLd data={{ '@type': 'ItemList', itemListElement: TEMPLATES.filter((t) => t.slug !== 'blank').map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: absoluteUrl(`/templates/${t.slug}/`) })) }} />
         <h1 className="text-[32px] leading-tight font-bold tracking-[-0.01em]">Templates</h1>
         <p className="mt-2 max-w-[36rem] text-ink-2">Opening one makes a copy in your browser. Change anything; the original stays here.</p>
         <ul className="mt-8 border-t border-rule">

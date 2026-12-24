@@ -4,10 +4,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DepthRuler } from '@/components/ui/DepthRuler';
 import { IconButton } from '@/components/ui/controls';
-import { Player } from '@/engine/player';
+import type { Player } from '@/engine/player';
 import { cx } from '@/lib/cx';
-import { openFile } from '@/storage/open';
-import { findTemplate } from '@/templates';
 
 /**
  * A template playing inside a page. The wheel scrolls the page until the visitor clicks into
@@ -20,13 +18,21 @@ export function DeckStage({ slug, className }: { slug: string; className?: strin
   const [held, setHeld] = useState(false);
 
   useEffect(() => {
-    const file = findTemplate(slug)?.build();
-    const el = canvas.current;
-    if (!file || !el) return;
-    const deck = openFile(file);
-    const p = new Player(el, deck.scene, deck.assets, { wheel: false, onSlide: setIndex });
-    p.show(0, false);
     const abort = new AbortController();
+    let p: Player | null = null;
+    const begin = async () => {
+      // Loaded after the page's text is up, so the drawing never holds that back.
+      const [engine, open, templates] = await Promise.all([import('@/engine/player'), import('@/storage/open'), import('@/templates')]);
+      const file = templates.findTemplate(slug)?.build();
+      if (!file || !canvas.current || abort.signal.aborted) return;
+      const deck = open.openFile(file);
+      p = new engine.Player(canvas.current, deck.scene, deck.assets, { wheel: false, onSlide: setIndex });
+      p.show(0, false);
+      setPlayer(p);
+    };
+    const el = canvas.current;
+    if (!el) return;
+    void begin();
     let mine = false;
     const hold = (on: boolean) => {
       mine = on;
@@ -37,12 +43,11 @@ export function DeckStage({ slug, className }: { slug: string; className?: strin
     el.addEventListener('wheel', (e) => {
       if (!mine && !e.ctrlKey) return;
       e.preventDefault();
-      p.wheel(e);
+      p?.wheel(e);
     }, { passive: false, signal: abort.signal });
-    queueMicrotask(() => !abort.signal.aborted && setPlayer(p));
     return () => {
       abort.abort();
-      p.destroy();
+      p?.destroy();
       setPlayer(null);
     };
   }, [slug]);
@@ -51,7 +56,7 @@ export function DeckStage({ slug, className }: { slug: string; className?: strin
   const total = slides.length;
   const title = player?.view.scene.slide(slides[index])?.title ?? '';
   return (
-    <div className={cx('flex flex-col border border-rule-2 bg-panel', className)}>
+    <div data-stage className={cx('flex flex-col border border-rule-2 bg-panel', className)}>
       <div className="flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
           <canvas
@@ -70,7 +75,7 @@ export function DeckStage({ slug, className }: { slug: string; className?: strin
         </div>
         {player && <DepthRuler bare view={player.view} version={0} current={slides[index] ?? null} onPick={(id) => player.show(slides.indexOf(id))} />}
       </div>
-      <div className="flex h-12 shrink-0 items-center gap-1 border-t border-rule px-1.5">
+      <div data-stage-bar className="flex h-12 shrink-0 items-center gap-1 border-t border-rule px-1.5">
         <IconButton icon={ChevronLeft} label="Previous slide" disabled={index === 0} onClick={() => player?.step(-1)} />
         <IconButton icon={ChevronRight} label="Next slide" disabled={!player || index === total - 1} onClick={() => player?.step(1)} />
         <p className="min-w-0 truncate px-1.5 text-[14px]">{title && <>{index + 1}. {title}</>}</p>

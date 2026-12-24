@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DeckStage } from '@/components/site/DeckStage';
 import { SitePage } from '@/components/site/Frame';
+import { Breadcrumbs } from '@/components/site/JsonLd';
 import { buttonStyle } from '@/components/ui/styles';
 import type { SlideNode } from '@/engine/types';
 import { pageMetadata } from '@/lib/site';
@@ -15,7 +16,9 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = findTemplate((await params).slug);
-  return t ? pageMetadata({ title: `${t.name} template`, description: t.summary, path: `/templates/${t.slug}/` }) : {};
+  // The blank deck has nothing on its page worth finding in a search.
+  const blank = t?.slug === 'blank';
+  return t ? pageMetadata({ ...t.seo, path: `/templates/${t.slug}/`, index: !blank, image: blank ? undefined : t.slug }) : {};
 }
 
 export default async function TemplatePage({ params }: Props) {
@@ -26,6 +29,7 @@ export default async function TemplatePage({ params }: Props) {
   return (
     <SitePage>
       <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
+        <Breadcrumbs trail={[['Templates', '/templates/'], [t.name, `/templates/${t.slug}/`]]} />
         <p className="text-[14px]"><Link href="/templates/" className="text-route underline underline-offset-3">Templates</Link></p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>

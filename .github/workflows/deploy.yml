@@ -37,6 +37,7 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+          NEXT_PUBLIC_GA_ID: G-VM01Q3R43D
 
       - uses: actions/upload-pages-artifact@v3
         with:

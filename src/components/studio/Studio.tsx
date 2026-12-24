@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { buttonStyle } from '@/components/ui/styles';
 import { AssetCache } from '@/engine/assets';
+import { track } from '@/lib/analytics';
 import { assetIds, listDecks, loadDeck, type DeckRecord } from '@/storage/db';
 import { importDeck } from '@/storage/files';
 import { findTemplate } from '@/templates';
@@ -44,7 +45,9 @@ export function Studio() {
     creating.current = true;
     const pick = async () => {
       const latest = template ? undefined : (await listDecks())[0];
-      const id = latest?.id ?? (await importDeck((findTemplate(template) ?? findTemplate('blank')!).build())).id;
+      const from = findTemplate(template) ?? findTemplate('blank')!;
+      if (!latest) track('deck_create', { template: from.slug });
+      const id = latest?.id ?? (await importDeck(from.build())).id;
       router.replace(`/studio/?deck=${id}`);
     };
     pick().catch(fail).finally(() => (creating.current = false));

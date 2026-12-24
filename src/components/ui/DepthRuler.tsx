@@ -110,7 +110,7 @@ export function DepthRuler({ view, version, current, onPick, onFit, bare, classN
       ctx.stroke();
 
       // Slide marks, pushed apart where slides share a depth, tied to the axis by leaders.
-      const gap = Math.min(20, (h - PAD * 2) / Math.max(1, levels.length));
+      const gap = Math.min(24, (h - PAD * 2) / Math.max(1, levels.length));
       const spots = levels.map((l, i) => ({ i, at: y(l), y: y(l) })).sort((a, b) => a.at - b.at || a.i - b.i);
       spots.forEach((s, k) => k && (s.y = Math.max(s.y, spots[k - 1]!.y + gap)));
       for (let k = spots.length - 1, floor = h - 10; k >= 0; k--, floor = spots[k + 1]!.y - gap) spots[k]!.y = Math.min(spots[k]!.y, floor);
