@@ -6,6 +6,7 @@ export const SITE_DESCRIPTION =
   'Make zooming presentations on an infinite canvas: slides inside slides, at any scale. Free, no account, and your decks stay in your own browser.';
 export const AUTHOR = { name: 'Codefrydev', url: 'https://codefrydev.in' };
 export const PRIVACY_URL = 'https://codefrydev.in/tncprivacy/';
+export const HOW_TO_URL = 'https://codefrydev.in/blog/how-to-make-a-zooming-presentation-free/';
 
 /** Sub-path the site is served from, such as "/present". Empty at a domain root. */
 export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/+$/, '');

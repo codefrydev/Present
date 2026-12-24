@@ -4,7 +4,7 @@ import { CookieSettings } from '@/components/site/Analytics';
 import { SitePage } from '@/components/site/Frame';
 import { Breadcrumbs } from '@/components/site/JsonLd';
 import { SHORTCUTS } from '@/lib/shortcuts';
-import { PRIVACY_URL, pageMetadata } from '@/lib/site';
+import { HOW_TO_URL, PRIVACY_URL, pageMetadata } from '@/lib/site';
 
 export const metadata = pageMetadata({ title: 'How to make a zooming presentation', description: 'Nest slides, zoom without limits, present with speaker notes, and export a deck that plays offline. The full guide to ZUI Canvas, with every keyboard shortcut.', path: '/docs/' });
 
@@ -41,6 +41,7 @@ export default function DocsPage() {
             <p>Open the <Link href="/studio/?template=blank" className="text-route underline underline-offset-3">studio</Link> with a blank deck, or start from a <Link href="/templates/" className="text-route underline underline-offset-3">template</Link>. The list on the left is the slide path: the order you present in. The canvas in the middle has no edges.</p>
             <p>“Add slide” puts a new slide beside the current one. The arrow next to it offers two other places: inside the current slide, at a fifth of its size, or around whatever is on screen now. You can also press <Key>S</Key> and drag a slide anywhere.</p>
             <p>Drag slides in the list to change the order. Moving a slide in the list does not move it on the canvas.</p>
+            <p>To build one from start to finish, follow <a href={HOW_TO_URL} className="text-route underline underline-offset-3">the six-step example on our blog</a>. It also helps you choose how high the camera should fly.</p>
           </Part>
           <Part id="zoom" title="Zooming and nesting">
             <p>Scroll to zoom at the pointer. The ruler beside the canvas shows how deep you are, with a mark for every slide. Click a mark to fly there, or drag along the ruler to zoom.</p>
